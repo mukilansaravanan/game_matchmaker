@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Christmas Memory Match</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      /* Festive winter night sky gradient */
+      background: radial-gradient(circle at top, #1b4332 0%, #081c15 60%, #040d0a 100%);
+      color: #f8f9fa;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated Falling Snow Background */
+    .snowflakes {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -20px;
+      color: #ffffff;
+      opacity: 0.7;
+      user-select: none;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(105vh) rotate(360deg);
+      }
+    }
+
+    /* Festive Ground & Trees Decoration */
+    .winter-ground {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      height: 60px;
+      background: linear-gradient(to top, #e2ece9, #ffffff);
+      border-top-left-radius: 50% 25px;
+      border-top-right-radius: 50% 25px;
+      z-index: 1;
+    }
+
+    .trees {
+      position: fixed;
+      bottom: 45px;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      font-size: 3.5rem;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.85;
+    }
+
+    /* Game UI Container */
+    .game-container {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(13, 40, 24, 0.75);
+      padding: 25px 35px;
+      border-radius: 16px;
+      border: 2px solid #d4a373;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(4px);
+    }
+
+    h1 {
+      margin: 0 0 15px 0;
+      font-size: 1.8rem;
+      color: #ffd166;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .header {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+    }
+
+    button {
+      padding: 8px 18px;
+      font-size: 1rem;
+      cursor: pointer;
+      background-color: #d62828;
+      color: #ffffff;
+      border: 2px solid #fcbf49;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: #f77f00;
+      transform: scale(1.05);
+    }
+
+    /* 4x4 Grid Setup */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 80px);
+      grid-template-rows: repeat(4, 80px);
+      gap: 12px;
+    }
+
+    .card {
+      background: repeating-linear-gradient(
+        45deg,
+        #9b2226,
+        #9b2226 10px,
+        #ae2012 10px,
+        #ae2012 20px
+      );
+      border: 2px solid #fcbf49;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.3rem;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.25s, background 0.25s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+    }
+
+    .card:hover {
+      transform: scale(1.04);
+    }
+
+    .card span {
+      display: none;
+    }
+
+    .card.flipped {
+      background: #f8f9fa;
+      transform: rotateY(180deg);
+    }
+
+    .card.flipped span,
+    .card.matched span {
+      display: block;
+      transform: rotateY(180deg);
+    }
+
+    .card.matched {
+      background: #d8f3dc;
+      border-color: #52b788;
+      cursor: default;
+    }
+
+    /* Santa Win Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .modal-box {
+      background: linear-gradient(135deg, #9b2226, #6a040f);
+      border: 4px solid #ffd166;
+      border-radius: 20px;
+      padding: 30px 40px;
+      text-align: center;
+      max-width: 340px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8);
+      animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .santa-gift {
+      font-size: 4.5rem;
+      margin: 10px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .beer-bounce {
+      display: inline-block;
+      animation: cheers 1s infinite alternate ease-in-out;
+    }
+
+    .modal-box h2 {
+      color: #ffd166;
+      margin: 0 0 10px 0;
+      font-size: 1.8rem;
+    }
+
+    .modal-box p {
+      font-size: 1.1rem;
+      line-height: 1.4;
+      margin-bottom: 20px;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popUp {
+      from { transform: scale(0.7); }
+      to { transform: scale(1); }
+    }
+
+    @keyframes cheers {
+      from { transform: rotate(-10deg) scale(1); }
+      to { transform: rotate(15deg) scale(1.15); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Snow & Scenery -->
+  <div class="snowflakes" id="snowflakes"></div>
+  <div class="trees">
+    <span>🌲</span><span>🎄</span><span>🌲</span><span>🎄</span><span>🌲</span>
+  </div>
+  <div class="winter-ground"></div>
+
+  <!-- Main Game Board -->
+  <div class="game-container">
+    <h1>🎄 Xmas Memory Match 🎄</h1>
+    <div class="header">
+      <span>Moves: <strong id="moves">0</strong></span>
+      <button id="restart">New Game</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- Santa Beer Reward Modal -->
+  <div class="modal-overlay" id="winModal">
+    <div class="modal-box">
+      <h2>Ho Ho Ho! You Won!</h2>
+      <div class="santa-gift">
+        <span>🎅</span>
+        <span>➡️</span>
+        <span class="beer-bounce">🍺</span>
+      </div>
+      <p>You cleared the board in <strong id="finalMoves">0</strong> moves! Santa brought you a cold Christmas beer!</p>
+      <button id="playAgainBtn">Cheers! Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    const grid = document.getElementById('grid');
+    const movesDisplay = document.getElementById('moves');
+    const restartBtn = document.getElementById('restart');
+    const winModal = document.getElementById('winModal');
+    const finalMovesDisplay = document.getElementById('finalMoves');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+
+    // 8 festive Christmas pairs
+    const emojis = ['🎅', '🎄', '⛄', '🎁', '🦌', '🔔', '🍪', '⭐'];
+    
+    let flippedCards = [];
+    let matchedPairs = 0;
+    let moves = 0;
+    let lockBoard = false;
+
+    // Generate falling snow background
+    function createSnow() {
+      const snowContainer = document.getElementById('snowflakes');
+      const flakes = ['❄', '❅', '❆', '•'];
+      for (let i = 0; i < 40; i++) {
+        const flake = document.createElement('div');
+        flake.classList.add('snowflake');
+        flake.textContent = flakes[Math.floor(Math.random() * flakes.length)];
+        flake.style.left = Math.random() * 100 + 'vw';
+        flake.style.fontSize = (Math.random() * 14 + 10) + 'px';
+        flake.style.animationDuration = (Math.random() * 5 + 5) + 's';
+        flake.style.animationDelay = (Math.random() * 5) + 's';
+        snowContainer.appendChild(flake);
+      }
+    }
+
+    function initGame() {
+      grid.innerHTML = '';
+      winModal.classList.remove('active');
+      flippedCards = [];
+      matchedPairs = 0;
+      moves = 0;
+      lockBoard = false;
+      movesDisplay.textContent = moves;
+
+      const deck = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+
+      deck.forEach(emoji => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.dataset.emoji = emoji;
+        card.innerHTML = `<span>${emoji}</span>`;
+        card.addEventListener('click', flipCard);
+        grid.appendChild(card);
+      });
+    }
+
+    function flipCard() {
+      if (lockBoard || this.classList.contains('flipped') || this.classList.contains('matched')) {
+        return;
+      }
+
+      this.classList.add('flipped');
+      flippedCards.push(this);
+
+      if (flippedCards.length === 2) {
+        moves++;
+        movesDisplay.textContent = moves;
+        checkForMatch();
+      }
+    }
+
+    function checkForMatch() {
+      const [card1, card2] = flippedCards;
+      const isMatch = card1.dataset.emoji === card2.dataset.emoji;
+
+      if (isMatch) {
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        flippedCards = [];
+        matchedPairs++;
+
+        if (matchedPairs === emojis.length) {
+          setTimeout(() => {
+            finalMovesDisplay.textContent = moves;
+            winModal.classList.add('active');
+          }, 400);
+        }
+      } else {
+        lockBoard = true;
+        setTimeout(() => {
+          card1.classList.remove('flipped');
+          card2.classList.remove('flipped');
+          flippedCards = [];
+          lockBoard = false;
+        }, 800);
+      }
+    }
+
+    restartBtn.addEventListener('click', initGame);
+    playAgainBtn.addEventListener('click', initGame);
+
+    createSnow();
+    initGame();
+  </script>
+
+</body>
+</html>
